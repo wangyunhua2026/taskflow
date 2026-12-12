@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支的新推送会取消上一次未完成的运行，节省额度
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: src
+
+jobs:
+  # ---------------------------------------------------------------- 单元测试
+  unit-tests:
+    name: 单元测试 / Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: 环境信息
+        run: |
+          python -V
+          python -c "import sys; print(sys.executable)"
+
+      - name: 运行全部单元测试
+        run: python -m unittest discover -s tests -v
+
+      - name: 打包安装 + 控制台入口冒烟
+        run: |
+          python -m pip install -e .
+          taskflow --storage memory task list
+          taskflow --storage memory stats
+
+  # ------------------------------------------------------- HTTP 契约（跨平台）
+  http-contract:
+    name: HTTP 契约测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 契约校验（自起服务 + 14 项断言）
+        # 与本地完全同一份脚本：python scripts/http_contract_check.py
+        run: python scripts/http_contract_check.py --port 8137
+
+  # --------------------------------------------- Windows 演示脚本（端到端）
+  windows-demo:
+    name: Windows 演示脚本
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: CLI 端到端演示（16 步）
+        shell: pwsh
+        run: .\demo.ps1 -Reset
+
+      - name: HTTP 端到端演示（单元测试门槛 + 30 项断言）
+        shell: pwsh
+        run: .\demo-http.ps1

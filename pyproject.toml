@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taskflow"
+version = "1.0.0"
+description = "轻量级任务与工单管理系统（纯标准库实现，零第三方依赖）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "TaskFlow Team" }]
+keywords = ["task", "workflow", "ticket", "rest", "stdlib"]
+dependencies = []
+
+[project.scripts]
+taskflow = "taskflow.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+taskflow = []
