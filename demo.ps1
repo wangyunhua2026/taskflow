@@ -45,6 +45,11 @@ $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $repoRoot
 $env:PYTHONPATH = (Join-Path $repoRoot "src")
 
+# 英文版 Windows（含 GitHub Actions runner）默认控制台代码页是 cp437，
+# Python 往重定向的标准输出打印中文会抛 UnicodeEncodeError，这里强制 UTF-8。
+$env:PYTHONIOENCODING = "utf-8"
+$env:PYTHONUTF8 = "1"
+
 # ---------------------------------------------------------------- 定位解释器
 function Resolve-Python {
     param([string]$Explicit)

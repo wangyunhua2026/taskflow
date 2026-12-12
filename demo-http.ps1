@@ -58,6 +58,10 @@ $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $repoRoot
 $env:PYTHONPATH = (Join-Path $repoRoot "src")
 
+# 英文版 Windows 的控制台代码页为 cp437，Python 输出中文会抛 UnicodeEncodeError
+$env:PYTHONIOENCODING = "utf-8"
+$env:PYTHONUTF8 = "1"
+
 function Resolve-Python {
     param([string]$Explicit)
 
