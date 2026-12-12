@@ -21,6 +21,7 @@ from ..container import Container
 from ..domain.errors import ValidationError
 from .handlers import build_router
 from .router import Response, Router
+from .ui import INDEX_HTML
 
 __all__ = ["create_server", "serve", "TaskFlowHandler"]
 
@@ -77,6 +78,15 @@ class TaskFlowHandler(BaseHTTPRequestHandler):
         query = {key: values[-1] for key, values in parse_qs(parsed.query).items()}
         # HEAD 语义等价于 GET（仅不返回正文），因此按 GET 匹配路由
         routed_method = "GET" if method.upper() == "HEAD" else method
+
+        # 内置页面：根路径直接返回单页 UI（桌面版 exe 双击后打开的就是它）
+        if routed_method == "GET" and parsed.path in ("/", "/index.html"):
+            self._write_html(INDEX_HTML)
+            return
+        if parsed.path == "/favicon.ico":
+            self._write(Response(status=204))
+            return
+
         try:
             body = self._read_body()
             response = self.router.dispatch(routed_method, parsed.path, query=query, body=body)
@@ -129,6 +139,16 @@ class TaskFlowHandler(BaseHTTPRequestHandler):
             self.send_header(name, value)
         self.end_headers()
         # HEAD 请求只返回响应头，正文必须省略，否则会破坏 HTTP/1.1 连接
+        if getattr(self, "command", "") != "HEAD":
+            self.wfile.write(payload)
+
+    def _write_html(self, html: str) -> None:
+        """输出 HTML 页面（内置 UI 不走 JSON 响应包装）。"""
+        payload = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
         if getattr(self, "command", "") != "HEAD":
             self.wfile.write(payload)
 

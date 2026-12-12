@@ -115,5 +115,22 @@ class HttpServerTest(unittest.TestCase):
         self.assertEqual(204, deleted)
 
 
+    # ------------------------------------------------------ 内置网页 UI
+    def test_root_serves_builtin_ui(self) -> None:
+        """根路径返回内置单页 UI（桌面版双击后打开的就是它）。"""
+        status, headers, body = self.call("GET", "/")
+        self.assertEqual(200, status)
+        self.assertIn("text/html", headers.get("Content-Type", ""))
+        html = body.decode("utf-8")
+        self.assertIn("TaskFlow", html)
+        self.assertIn("/api/tasks", html)
+
+    def test_favicon_returns_204(self) -> None:
+        """浏览器自动请求 favicon 时不应记录为 404。"""
+        status, _, body = self.call("GET", "/favicon.ico")
+        self.assertEqual(204, status)
+        self.assertEqual(b"", body)
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

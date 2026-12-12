@@ -15,6 +15,7 @@ dependencies = []
 
 [project.scripts]
 taskflow = "taskflow.cli.main:main"
+taskflow-desktop = "taskflow.desktop:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

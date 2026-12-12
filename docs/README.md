@@ -2,7 +2,7 @@
 
 > 适用版本：`1.0.0`（对应 [pyproject.toml](../pyproject.toml)）
 > 代码规模：业务代码约 2000 行、测试约 500 行，全部为 Python 标准库实现。
-> 验证状态：已在 Python 3.12.10 下跑通 `unittest` 全部 65 个用例，并通过两个演示脚本（CLI 16 步 / HTTP 30 项断言）。
+> 验证状态：已在 Python 3.12.10 下跑通 `unittest` 全部 67 个用例，并通过两个演示脚本（CLI 16 步 / HTTP 30 项断言）与单文件 exe 冒烟。
 > 持续集成：`.github/workflows/ci.yml`（Python 3.10–3.13 单测矩阵 + HTTP 契约 + Windows 演示脚本）。
 
 本目录是 TaskFlow 的**代码维基（Code Wiki）**：从「这是什么系统」到「每个类怎么用」再到

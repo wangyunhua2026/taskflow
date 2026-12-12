@@ -68,6 +68,18 @@ python -m unittest discover -s tests -v
 python scripts/http_contract_check.py
 ```
 
+## 桌面版（单文件 exe）
+
+给非技术用户准备的免安装版本：自带 Python 与内置网页 UI，双击即用。
+
+```powershell
+.\build-exe.ps1 -Clean      # 构建，产物 dist\TaskFlow.exe（约 7.6 MB）
+.\dist\TaskFlow.exe         # 双击等价：起服务并打开浏览器
+```
+
+数据默认存放在 `%APPDATA%\TaskFlow`；端口、数据目录可用 `--port` / `--data-dir` 覆盖，
+`--no-browser` 则只起服务。构建期才需要 PyInstaller，exe 运行时仍是零第三方依赖。
+
 ## 目录结构
 
 ```
