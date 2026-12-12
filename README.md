@@ -59,6 +59,7 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 | `unit-tests` | Python 3.10–3.13 矩阵跑 `unittest`，并校验 `pip install -e .` 与控制台入口 |
 | `http-contract` | `python scripts/http_contract_check.py`（自起服务 + 14 项状态码/错误码断言） |
 | `windows-demo` | Windows 上实跑两个 `.ps1` 演示脚本（16 步 CLI + 30 项 HTTP 断言） |
+| `build-exe` | 打包 `dist\TaskFlow.exe`、启动冒烟，并作为 `TaskFlow-windows-x64` artifact 上传 |
 
 本地想复现 CI 的核心两步：
 

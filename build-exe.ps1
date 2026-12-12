@@ -58,6 +58,14 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # ---------------------------------------------------------------- 打包
+$icon = Join-Path $repoRoot "assets\icon.ico"
+$iconArgs = @()
+if (Test-Path $icon) {
+    $iconArgs = @("--icon", $icon)
+} else {
+    Write-Host "未找到 assets\icon.ico，将使用默认图标" -ForegroundColor Yellow
+}
+
 Write-Host "开始打包（单文件，首次约需 1 分钟）..."
 & $pythonExe -m PyInstaller `
     --noconfirm `
@@ -67,6 +75,7 @@ Write-Host "开始打包（单文件，首次约需 1 分钟）..."
     --paths src `
     --distpath dist `
     --workpath build `
+    @iconArgs `
     packaging/entry_desktop.py
 if ($LASTEXITCODE -ne 0) {
     Write-Host "打包失败" -ForegroundColor Red

@@ -89,3 +89,51 @@ jobs:
       - name: HTTP 端到端演示（单元测试门槛 + 30 项断言）
         shell: pwsh
         run: .\demo-http.ps1
+
+  # ------------------------------------------- 构建 Windows 单文件 exe
+  build-exe:
+    name: 构建 Windows exe
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 构建（脚本内会安装 PyInstaller）
+        shell: pwsh
+        run: .\build-exe.ps1 -Clean
+
+      - name: 冒烟：启动 exe 并访问内置页面
+        shell: pwsh
+        run: |
+          $data = Join-Path $env:RUNNER_TEMP "tf-data"
+          $proc = Start-Process -FilePath ".\dist\TaskFlow.exe" `
+            -ArgumentList @("--port", "8123", "--no-browser", "--data-dir", $data) -PassThru
+          try {
+            $ok = $false
+            for ($i = 0; $i -lt 40; $i++) {
+              Start-Sleep -Milliseconds 250
+              try {
+                $resp = Invoke-WebRequest -Uri "http://127.0.0.1:8123/health" -UseBasicParsing -TimeoutSec 2
+                if ($resp.StatusCode -eq 200) { $ok = $true; break }
+              } catch { }
+            }
+            if (-not $ok) { throw "exe 未在 10 秒内就绪" }
+            $ui = Invoke-WebRequest -Uri "http://127.0.0.1:8123/" -UseBasicParsing -TimeoutSec 5
+            if ($ui.Content -notmatch "TaskFlow") { throw "内置页面内容异常" }
+            Write-Host "exe 冒烟通过：health 200，内置页面可访问"
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: 上传 exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: TaskFlow-windows-x64
+          path: dist/TaskFlow.exe
+          if-no-files-found: error
+          retention-days: 14
